@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRK Consultancy — ADMS & SCADA Systems Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A0E13;
+    --panel: #10161D;
+    --panel-2: #141C24;
+    --line: #223040;
+    --amber: #F2A93B;
+    --amber-dim: #8A6224;
+    --blue: #5B7FFF;
+    --blue-dim: #2A3A66;
+    --text: #E6ECF2;
+    --text-dim: #8FA0B3;
+    --text-faint: #5C6C7D;
+    --ok: #4FD48A;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  a{color:inherit; text-decoration:none;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  ::selection{ background:var(--amber); color:#10161D; }
+
+  a:focus-visible, button:focus-visible, .btn:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:3px;
+  }
+
+  /* ---------- background grid texture ---------- */
+  .grid-bg{
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.14;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(10,14,19,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 32px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand img{
+    height:38px;
+    width:auto;
+    display:block;
+  }
+  .brand-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    letter-spacing:0.03em;
+    color:var(--text);
+  }
+  .brand-name span{ color:var(--amber); }
+
+  nav.links{
+    display:flex;
+    gap:34px;
+    align-items:center;
+  }
+  nav.links a{
+    font-size:14px;
+    color:var(--text-dim);
+    transition:color 0.2s ease;
+  }
+  nav.links a:hover{ color:var(--text); }
+
+  .nav-phone{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--amber);
+    border:1px solid var(--amber-dim);
+    padding:8px 16px;
+    border-radius:2px;
+    transition:background 0.2s ease, border-color 0.2s ease;
+  }
+  .nav-phone:hover{ background:rgba(242,169,59,0.08); border-color:var(--amber); }
+  .nav-phone .dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--ok);
+    box-shadow:0 0 6px var(--ok);
+    animation:pulse-dot 2s infinite ease-in-out;
+  }
+
+  @keyframes pulse-dot{
+    0%,100%{opacity:1;}
+    50%{opacity:0.35;}
+  }
+
+  .menu-toggle{ display:none; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:96px 32px 64px;
+    max-width:1180px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:48px;
+    align-items:center;
+    z-index:1;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:20px; height:1px;
+    background:var(--amber);
+  }
+  .hero h1{
+    font-size:52px;
+    line-height:1.08;
+    color:var(--text);
+    margin-bottom:22px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--amber);
+  }
+  .hero p.lead{
+    font-size:17px;
+    color:var(--text-dim);
+    max-width:480px;
+    margin-bottom:34px;
+  }
+  .hero-ctas{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:14px 26px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    border-radius:2px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); }
+  .btn-primary{
+    background:var(--amber);
+    color:#141018;
+  }
+  .btn-primary:hover{ background:#ffbe5c; }
+  .btn-ghost{
+    border-color:var(--line);
+    color:var(--text);
+  }
+  .btn-ghost:hover{ border-color:var(--blue); color:var(--blue); }
+
+  /* ---- signature: single-line diagram ---- */
+  .scada-panel{
+    position:relative;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:20px;
+  }
+  .scada-panel .panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--line);
+  }
+  .panel-head .status{ color:var(--ok); }
+  .scada-panel svg{ width:100%; height:auto; display:block; }
+
+  .node circle.core{ fill:var(--panel-2); stroke:var(--blue); stroke-width:1.5; }
+  .node circle.pulse{
+    fill:none; stroke:var(--amber); stroke-width:1.2; opacity:0;
+    transform-origin:center;
+    animation:node-pulse 3s ease-out infinite;
+  }
+  .node text{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:8px;
+    fill:var(--text-faint);
+  }
+  .feeder{
+    stroke:var(--line);
+    stroke-width:1.5;
+    fill:none;
+  }
+  .feeder.live{
+    stroke:var(--blue-dim);
+    stroke-dasharray:4 5;
+    animation:dash-flow 6s linear infinite;
+  }
+  @keyframes dash-flow{ to{ stroke-dashoffset:-90; } }
+  @keyframes node-pulse{
+    0%{ opacity:0.9; r:9; }
+    100%{ opacity:0; r:20; }
+  }
+  .alarm{ fill:var(--amber); animation:blink 1.6s ease-in-out infinite; }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+  .panel-foot{
+    display:flex;
+    justify-content:space-between;
+    margin-top:14px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--text-faint);
+  }
+
+  /* ---------- capability strip ---------- */
+  .strip{
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:var(--panel);
+    position:relative;
+    z-index:1;
+  }
+  .strip .wrap{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    padding:0;
+  }
+  .strip .cell{
+    padding:22px 28px;
+    border-right:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .strip .cell:last-child{ border-right:none; }
+  .strip .cell .num{ color:var(--amber); font-size:13px; }
+  .strip .cell .label{ color:var(--text-dim); font-size:12.5px; margin-top:4px; }
+
+  /* ---------- sections common ---------- */
+  section{
+    position:relative;
+    z-index:1;
+    padding:96px 0;
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:52px;
+    gap:32px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:24px;
+  }
+  .section-head .eyebrow{ margin-bottom:10px; }
+  .section-head h2{
+    font-size:32px;
+    color:var(--text);
+  }
+  .section-head p{
+    max-width:340px;
+    color:var(--text-dim);
+    font-size:14.5px;
+    text-align:right;
+  }
+
+  /* ---------- services ---------- */
+  .services-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .service-card{
+    background:var(--panel);
+    padding:38px;
+  }
+  .service-card .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--blue);
+    letter-spacing:0.08em;
+    margin-bottom:14px;
+    display:block;
+  }
+  .service-card h3{
+    font-size:24px;
+    margin-bottom:14px;
+  }
+  .service-card p{
+    color:var(--text-dim);
+    font-size:14.5px;
+    margin-bottom:22px;
+  }
+  .service-card ul{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .service-card li{
+    font-size:13.5px;
+    color:var(--text-dim);
+    padding-left:18px;
+    position:relative;
+  }
+  .service-card li::before{
+    content:'';
+    position:absolute;
+    left:0; top:7px;
+    width:7px; height:1.5px;
+    background:var(--amber);
+  }
+
+  /* ---------- process ---------- */
+  .process{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+    border-top:1px solid var(--line);
+  }
+  .process .step{
+    padding:32px 28px;
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .process .step:last-child{ border-right:none; }
+  .process .step .stage{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--amber);
+    letter-spacing:0.08em;
+    margin-bottom:10px;
+  }
+  .process .step h4{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:17px;
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .process .step p{
+    font-size:13.5px;
+    color:var(--text-dim);
+  }
+
+  /* ---------- why ---------- */
+  .why{
+    display:grid;
+    grid-template-columns:0.9fr 1.1fr;
+    gap:60px;
+    align-items:start;
+  }
+  .why-list{
+    display:flex;
+    flex-direction:column;
+  }
+  .why-item{
+    display:flex;
+    gap:20px;
+    padding:24px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .why-item:first-child{ padding-top:0; }
+  .why-item .mark{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-faint);
+    padding-top:3px;
+    min-width:44px;
+  }
+  .why-item h4{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:16px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .why-item p{
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .why-visual{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px;
+    height:100%;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .stat-row:last-child{ border-bottom:none; }
+  .stat-row .stat-label{ font-size:13.5px; color:var(--text-dim); }
+  .stat-row .stat-value{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--amber);
+    font-size:14px;
+  }
+
+  /* ---------- contact ---------- */
+  .contact-section{
+    background:var(--panel);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .contact-grid{
+    display:grid;
+    grid-template-columns:0.85fr 1.15fr;
+    gap:60px;
+  }
+  .contact-info h2{
+    font-size:32px;
+    margin-bottom:18px;
+  }
+  .contact-info p{
+    color:var(--text-dim);
+    font-size:14.5px;
+    margin-bottom:32px;
+    max-width:400px;
+  }
+  .contact-line{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 0;
+    border-top:1px solid var(--line);
+  }
+  .contact-line:last-of-type{ border-bottom:1px solid var(--line); }
+  .contact-line .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    min-width:90px;
+  }
+  .contact-line .v{
+    font-size:15px;
+    color:var(--text);
+  }
+  .contact-line a.v:hover{ color:var(--amber); }
+
+  form{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .form-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    display:block;
+    margin-bottom:8px;
+  }
+  input, select, textarea{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    padding:12px 14px;
+    border-radius:2px;
+    transition:border-color 0.2s ease;
+  }
+  input:focus, select:focus, textarea:focus{
+    outline:none;
+    border-color:var(--blue);
+  }
+  textarea{ resize:vertical; min-height:110px; }
+  .form-note{
+    font-size:12.5px;
+    color:var(--text-faint);
+    margin-top:-4px;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:40px 0 32px;
+  }
+  .foot-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .foot-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .foot-brand img{ height:26px; }
+  .foot-brand span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  footer nav{
+    display:flex;
+    gap:26px;
+  }
+  footer nav a{
+    font-size:13px;
+    color:var(--text-dim);
+  }
+  footer nav a:hover{ color:var(--amber); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .hero{ grid-template-columns:1fr; padding-top:64px; }
+    .hero h1{ font-size:38px; }
+    nav.links{ display:none; }
+    .strip .wrap{ grid-template-columns:1fr 1fr; }
+    .strip .cell:nth-child(2){ border-right:none; }
+    .services-grid{ grid-template-columns:1fr; }
+    .process{ grid-template-columns:1fr 1fr; }
+    .process .step{ border-right:1px solid var(--line); }
+    .process .step:nth-child(2n){ border-right:none; }
+    .why{ grid-template-columns:1fr; }
+    .contact-grid{ grid-template-columns:1fr; }
+    .form-row{ grid-template-columns:1fr; }
+    .section-head{ flex-direction:column; align-items:flex-start; }
+    .section-head p{ text-align:left; }
+  }
+  @media (max-width:560px){
+    .wrap, .nav, .hero{ padding-left:20px; padding-right:20px; }
+    .hero h1{ font-size:30px; }
+    .nav-phone span.txt{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="MRK Consultancy logo">
+      <span class="brand-name">MRK <span>CONSULTANCY</span></span>
+    </div>
+    <nav class="links">
+      <a href="#services">Services</a>
+      <a href="#process">Approach</a>
+      <a href="#why">Why MRK</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="nav-phone" href="tel:+64212123862">
+      <span class="dot"></span>
+      <span class="txt">+64 21 212 3862</span>
+    </a>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero" style="padding-top:96px;">
+    <div>
+      <div class="eyebrow">ADMS &amp; SCADA Systems Engineering</div>
+      <h1>Grid intelligence, <em>engineered</em> to stay online.</h1>
+      <p class="lead">MRK Consultancy designs, integrates, and supports ADMS and SCADA platforms for utilities and infrastructure operators — from control room architecture through to 24/7 operational support.</p>
+      <div class="hero-ctas">
+        <a href="#contact" class="btn btn-primary">Request a consultation</a>
+        <a href="#services" class="btn btn-ghost">View services</a>
+      </div>
+    </div>
+
+    <div class="scada-panel" role="img" aria-label="Illustration of a live SCADA network diagram showing substations connected by feeder lines with status indicators">
+      <div class="panel-head">
+        <span>NETWORK OVERVIEW</span>
+        <span class="status">● LIVE</span>
+      </div>
+      <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+        <!-- feeders -->
+        <path class="feeder live" d="M60,150 L150,80"></path>
+        <path class="feeder live" d="M60,150 L150,150"></path>
+        <path class="feeder live" d="M60,150 L150,220"></path>
+        <path class="feeder live" d="M150,80 L260,60"></path>
+        <path class="feeder live" d="M150,150 L260,150"></path>
+        <path class="feeder live" d="M150,220 L260,230"></path>
+        <path class="feeder live" d="M260,60 L360,90"></path>
+        <path class="feeder live" d="M260,150 L360,150"></path>
+        <path class="feeder live" d="M260,230 L360,210"></path>
+
+        <!-- source node -->
+        <g class="node">
+          <circle class="pulse" cx="60" cy="150" r="9"></circle>
+          <circle class="core" cx="60" cy="150" r="10"></circle>
+          <text x="34" y="176">SRC-01</text>
+        </g>
+
+        <!-- mid nodes -->
+        <g class="node">
+          <circle class="core" cx="150" cy="80" r="7"></circle>
+          <text x="128" y="66">SS-04</text>
+        </g>
+        <g class="node">
+          <circle class="core" cx="150" cy="150" r="7"></circle>
+          <text x="126" y="176">SS-07</text>
+        </g>
+        <g class="node">
+          <circle class="core" cx="150" cy="220" r="7"></circle>
+          <text x="126" y="246">SS-11</text>
+        </g>
+
+        <g class="node">
+          <circle class="core" cx="260" cy="60" r="7"></circle>
+          <text x="238" y="46">FDR-2A</text>
+        </g>
+        <g class="node">
+          <circle class="core" cx="260" cy="150" r="7"></circle>
+          <text x="236" y="176">FDR-2C</text>
+        </g>
+        <g class="node">
+          <circle class="core" cx="260" cy="230" r="7"></circle>
+          <text x="236" y="256">FDR-2E</text>
+        </g>
+
+        <g class="node">
+          <circle class="core" cx="360" cy="90" r="6"></circle>
+          <circle class="alarm" cx="372" cy="80" r="3"></circle>
+        </g>
+        <g class="node">
+          <circle class="core" cx="360" cy="150" r="6"></circle>
+        </g>
+        <g class="node">
+          <circle class="core" cx="360" cy="210" r="6"></circle>
+        </g>
+      </svg>
+      <div class="panel-foot">
+        <span>NODES: 11 ONLINE</span>
+        <span>1 ALARM · FDR-2A</span>
+        <span>REFRESH: 2S</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITY STRIP -->
+  <div class="strip">
+    <div class="wrap">
+      <div class="cell"><div class="num">ADMS</div><div class="label">Advanced Distribution Management</div></div>
+      <div class="cell"><div class="num">SCADA</div><div class="label">Supervisory Control &amp; Data Acquisition</div></div>
+      <div class="cell"><div class="num">RTU/IED</div><div class="label">Field device integration</div></div>
+      <div class="cell"><div class="num">24/7</div><div class="label">Operational support</div></div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">What we deliver</div>
+          <h2>ADMS &amp; SCADA, end to end</h2>
+        </div>
+        <p>Two disciplines, one control room. We scope, build, and support both — so nothing falls in the gap between them.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card">
+          <span class="tag">01 · ADMS</span>
+          <h3>Advanced Distribution Management Systems</h3>
+          <p>We design and deploy ADMS platforms that give operators a single, reliable picture of the distribution network — and the tools to act on it in real time.</p>
+          <ul>
+            <li>Network model build and validation</li>
+            <li>Outage management &amp; fault location</li>
+            <li>Volt/VAR optimisation and load balancing</li>
+            <li>Switching plan &amp; safety-tag workflows</li>
+            <li>Integration with GIS, OMS and DERMS</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <span class="tag">02 · SCADA</span>
+          <h3>SCADA Systems Engineering</h3>
+          <p>From substation to control room, we build SCADA systems that keep data flowing accurately and securely, and keep operators in control when it matters.</p>
+          <ul>
+            <li>Master station design &amp; deployment</li>
+            <li>RTU, IED and PLC integration</li>
+            <li>Protocol engineering — DNP3, IEC 61850, Modbus</li>
+            <li>HMI &amp; mimic screen development</li>
+            <li>Cybersecurity hardening for OT networks</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process" style="padding-top:0;">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">How we work</div>
+          <h2>A controlled rollout, every time</h2>
+        </div>
+        <p>Utility systems don't get a second launch. Each stage is signed off before the next begins.</p>
+      </div>
+    </div>
+    <div class="wrap" style="padding:0;">
+      <div class="process">
+        <div class="step">
+          <div class="stage">STAGE 01</div>
+          <h4>Assess</h4>
+          <p>Site and network audit, requirements gathering, and gap analysis against your current operating environment.</p>
+        </div>
+        <div class="step">
+          <div class="stage">STAGE 02</div>
+          <h4>Design</h4>
+          <p>System architecture, protocol selection, and integration mapping — reviewed against IEC and utility standards.</p>
+        </div>
+        <div class="step">
+          <div class="stage">STAGE 03</div>
+          <h4>Deploy</h4>
+          <p>Staged commissioning with factory and site acceptance testing, and operator training before go-live.</p>
+        </div>
+        <div class="step">
+          <div class="stage">STAGE 04</div>
+          <h4>Support</h4>
+          <p>Ongoing monitoring, tuning, and 24/7 response for a system that has to stay up.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Why MRK</div>
+          <h2>A consultancy, not a call centre</h2>
+        </div>
+        <p>Direct access to the engineer who designed your system — not a ticket queue.</p>
+      </div>
+
+      <div class="why">
+        <div class="why-list">
+          <div class="why-item">
+            <span class="mark mono">A</span>
+            <div>
+              <h4>Vendor-neutral design</h4>
+              <p>We recommend the platform and protocol that fit your network, not the one we're incentivised to sell.</p>
+            </div>
+          </div>
+          <div class="why-item">
+            <span class="mark mono">B</span>
+            <div>
+              <h4>Standards-aligned engineering</h4>
+              <p>Architecture and integration work follows IEC 61850, DNP3 and utility cybersecurity practice from day one.</p>
+            </div>
+          </div>
+          <div class="why-item">
+            <span class="mark mono">C</span>
+            <div>
+              <h4>Direct engineering contact</h4>
+              <p>You work with the person who built the system, through commissioning and beyond.</p>
+            </div>
+          </div>
+          <div class="why-item">
+            <span class="mark mono">D</span>
+            <div>
+              <h4>Built for uptime</h4>
+              <p>Every design decision is weighed against what happens to the control room at 3am during an outage.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="why-visual">
+          <div class="panel-head" style="margin-bottom:0; border-bottom:none;">SERVICE PARAMETERS</div>
+          <div class="stat-row"><span class="stat-label">Response time, priority fault</span><span class="stat-value">&lt; 30 MIN</span></div>
+          <div class="stat-row"><span class="stat-label">Support availability</span><span class="stat-value">24 / 7 / 365</span></div>
+          <div class="stat-row"><span class="stat-label">Protocols supported</span><span class="stat-value">DNP3 · IEC 61850 · MODBUS</span></div>
+          <div class="stat-row"><span class="stat-label">Engagement model</span><span class="stat-value">PROJECT / RETAINER</span></div>
+          <div class="stat-row"><span class="stat-label">Reporting cadence</span><span class="stat-value">WEEKLY</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact-section">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="eyebrow">Get in touch</div>
+          <h2>Start with a scoping call</h2>
+          <p>Tell us about your network and what you're trying to solve. We'll come back with a straightforward view of scope, timeline, and cost — no obligation.</p>
+
+          <div class="contact-line">
+            <span class="k">Phone</span>
+            <a class="v mono" href="tel:+64212123862">+64 21 212 3862</a>
+          </div>
+          <div class="contact-line">
+            <span class="k">Email</span>
+            <a class="v mono" href="mailto:info@mrkconsultancy.co.nz">info@mrkconsultancy.co.nz</a>
+          </div>
+          <div class="contact-line">
+            <span class="k">Based in</span>
+            <span class="v">Wellington, New Zealand — projects worldwide</span>
+          </div>
+        </div>
+
+        <form onsubmit="event.preventDefault(); this.querySelector('.form-note').textContent='Thanks — we\'ll be in touch shortly.'; this.querySelector('.form-note').style.color='var(--ok)';">
+          <div class="form-row">
+            <div>
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" required>
+            </div>
+            <div>
+              <label for="company">Company</label>
+              <input id="company" name="company" type="text">
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required>
+            </div>
+            <div>
+              <label for="service">Service needed</label>
+              <select id="service" name="service">
+                <option>ADMS implementation</option>
+                <option>SCADA implementation</option>
+                <option>ADMS + SCADA integration</option>
+                <option>Ongoing support / retainer</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="details">Project details</label>
+            <textarea id="details" name="details" placeholder="Network size, current systems, timeline..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Send request</button>
+          <p class="form-note">We reply within one business day.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div class="foot-brand">
+        <img src="assets/logo.jpg" alt="MRK Consultancy logo">
+        <span>© 2026 MRK CONSULTANCY — ADMS &amp; SCADA SYSTEMS ENGINEERING</span>
+      </div>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#process">Approach</a>
+        <a href="#why">Why MRK</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
