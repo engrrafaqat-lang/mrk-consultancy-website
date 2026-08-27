@@ -890,7 +890,7 @@
           </div>
         </div>
 
-        <form onsubmit="event.preventDefault(); this.querySelector('.form-note').textContent='Thanks — we\'ll be in touch shortly.'; this.querySelector('.form-note').style.color='var(--ok)';">
+        <form id="contact-form" action="https://formspree.io/f/xljerqdd" method="POST">
           <div class="form-row">
             <div>
               <label for="name">Name</label>
@@ -904,7 +904,7 @@
           <div class="form-row">
             <div>
               <label for="email">Email</label>
-              <input id="email" name="email" type="email" required>
+              <input id="email" name="_replyto" type="email" required>
             </div>
             <div>
               <label for="service">Service needed</label>
@@ -924,6 +924,37 @@
           <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Send request</button>
           <p class="form-note">We reply within one business day.</p>
         </form>
+        <script>
+          const contactForm = document.getElementById('contact-form');
+          contactForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const note = contactForm.querySelector('.form-note');
+            const btn = contactForm.querySelector('button[type="submit"]');
+            const originalBtnText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            try {
+              const response = await fetch(contactForm.action, {
+                method: 'POST',
+                body: new FormData(contactForm),
+                headers: { 'Accept': 'application/json' }
+              });
+              if (response.ok) {
+                note.textContent = "Thanks — we'll be in touch shortly.";
+                note.style.color = 'var(--ok)';
+                contactForm.reset();
+              } else {
+                note.textContent = "Something went wrong — please email us directly instead.";
+                note.style.color = '#E06060';
+              }
+            } catch (err) {
+              note.textContent = "Something went wrong — please email us directly instead.";
+              note.style.color = '#E06060';
+            }
+            btn.disabled = false;
+            btn.textContent = originalBtnText;
+          });
+        </script>
       </div>
     </div>
   </section>
