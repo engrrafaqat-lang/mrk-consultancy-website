@@ -145,6 +145,136 @@
     animation:pulse-dot 2s infinite ease-in-out;
   }
 
+  .nav-whatsapp{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--ok);
+    border:1px solid rgba(79,212,138,0.35);
+    padding:8px 16px;
+    border-radius:2px;
+    transition:background 0.2s ease, border-color 0.2s ease;
+  }
+  .nav-whatsapp:hover{ background:rgba(79,212,138,0.08); border-color:var(--ok); }
+
+  /* ---------- floating WhatsApp button ---------- */
+  .wa-float{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    z-index:60;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    background:#25D366;
+    box-shadow:0 4px 18px rgba(37,211,102,0.45);
+    transition:transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .wa-float:hover{ transform:scale(1.08); box-shadow:0 6px 22px rgba(37,211,102,0.6); }
+  .wa-float svg{ width:28px; height:28px; fill:#0A0E13; }
+  .wa-float .wa-close-icon{ display:none; }
+  .wa-float.is-open .wa-chat-icon{ display:none; }
+  .wa-float.is-open .wa-close-icon{ display:block; }
+
+  /* ---------- WhatsApp popup panel ---------- */
+  .wa-panel{
+    position:fixed;
+    right:24px;
+    bottom:92px;
+    z-index:60;
+    width:300px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.5);
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(12px) scale(0.98);
+    pointer-events:none;
+    transition:opacity 0.18s ease, transform 0.18s ease;
+  }
+  .wa-panel.is-open{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    pointer-events:auto;
+  }
+  .wa-panel-head{
+    background:#1e2a22;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px solid var(--line);
+  }
+  .wa-panel-head .wa-avatar{
+    width:38px; height:38px;
+    border-radius:50%;
+    background:#25D366;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .wa-panel-head .wa-avatar svg{ width:20px; height:20px; fill:#0A0E13; }
+  .wa-panel-head .wa-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--text);
+  }
+  .wa-panel-head .wa-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ok);
+    margin-top:2px;
+  }
+  .wa-panel-body{ padding:18px; }
+  .wa-bubble{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:12px 14px;
+    font-size:13.5px;
+    color:var(--text-dim);
+    line-height:1.5;
+    margin-bottom:16px;
+  }
+  .wa-panel-body .btn-primary.wa-cta{
+    width:100%;
+    justify-content:center;
+    background:#25D366;
+    color:#0A0E13;
+  }
+  .wa-panel-body .btn-primary.wa-cta:hover{ background:#2fe077; }
+  .wa-panel-body .btn-primary.wa-cta svg{ width:16px; height:16px; fill:#0A0E13; }
+  .wa-qr-block{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .wa-qr-block img{
+    width:64px; height:64px;
+    border-radius:4px;
+    background:#fff;
+    padding:4px;
+    flex-shrink:0;
+  }
+  .wa-qr-block p{
+    font-size:12px;
+    color:var(--text-faint);
+    line-height:1.4;
+  }
+  @media (max-width:560px){
+    .wa-qr-block{ display:none; }
+    .wa-panel{ right:16px; left:16px; width:auto; bottom:84px; }
+  }
+
   @keyframes pulse-dot{
     0%,100%{opacity:1;}
     50%{opacity:0.35;}
@@ -612,6 +742,8 @@
     .wrap, .nav, .hero{ padding-left:20px; padding-right:20px; }
     .hero h1{ font-size:30px; }
     .nav-phone span.txt{ display:none; }
+    .nav-whatsapp span.txt{ display:none; }
+    .wa-float{ right:16px; bottom:16px; width:52px; height:52px; }
   }
 </style>
 </head>
@@ -619,13 +751,72 @@
 
 <div class="grid-bg"></div>
 
+<button type="button" class="wa-float" id="waToggleBtn" aria-label="Open WhatsApp chat" aria-expanded="false" aria-controls="waPanel">
+  <svg class="wa-chat-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7C17.17 3.03 14.68 2 12.04 2Zm0 1.67c2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.81c0 4.53-3.7 8.22-8.24 8.22a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.25-4.36c0-4.53 3.7-8.23 8.24-8.23Zm-4.55 4.6c-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02 0 1.2.87 2.35.99 2.51.12.16 1.7 2.72 4.19 3.7 2.07.82 2.49.66 2.94.62.45-.04 1.45-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28-.24-.12-1.45-.71-1.67-.8-.22-.08-.39-.12-.55.12-.16.24-.63.8-.78.97-.14.16-.29.18-.53.06-.24-.12-1.02-.38-1.95-1.21-.72-.64-1.2-1.44-1.35-1.68-.14-.24-.02-.37.11-.49.11-.11.24-.29.36-.43.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.55-.43-.14-.01-.3-.01-.46-.01Z"/></svg>
+  <svg class="wa-close-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" fill="none" stroke="#0A0E13" stroke-width="2" stroke-linecap="round"><path d="M6 6 18 18M18 6 6 18"/></svg>
+</button>
+
+<div class="wa-panel" id="waPanel" role="dialog" aria-label="WhatsApp chat">
+  <div class="wa-panel-head">
+    <div class="wa-avatar">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7C17.17 3.03 14.68 2 12.04 2Zm0 1.67c2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.81c0 4.53-3.7 8.22-8.24 8.22a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.25-4.36c0-4.53 3.7-8.23 8.24-8.23Zm-4.55 4.6c-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02 0 1.2.87 2.35.99 2.51.12.16 1.7 2.72 4.19 3.7 2.07.82 2.49.66 2.94.62.45-.04 1.45-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28-.24-.12-1.45-.71-1.67-.8-.22-.08-.39-.12-.55.12-.16.24-.63.8-.78.97-.14.16-.29.18-.53.06-.24-.12-1.02-.38-1.95-1.21-.72-.64-1.2-1.44-1.35-1.68-.14-.24-.02-.37.11-.49.11-.11.24-.29.36-.43.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.55-.43-.14-.01-.3-.01-.46-.01Z"/></svg>
+    </div>
+    <div>
+      <div class="wa-title">MRK Consultancy</div>
+      <div class="wa-sub">● Typically replies same day</div>
+    </div>
+  </div>
+  <div class="wa-panel-body">
+    <div class="wa-bubble">Hi there 👋 Got a question about ADMS or SCADA for your network? Message us directly on WhatsApp — no forms, just a straightforward chat.</div>
+    <a href="https://wa.me/64212123862?text=Hi%20MRK%20Consultancy%2C%20I%27d%20like%20to%20ask%20about..." target="_blank" rel="noopener" class="btn btn-primary wa-cta">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7C17.17 3.03 14.68 2 12.04 2Zm0 1.67c2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.81c0 4.53-3.7 8.22-8.24 8.22a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.25-4.36c0-4.53 3.7-8.23 8.24-8.23Zm-4.55 4.6c-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02 0 1.2.87 2.35.99 2.51.12.16 1.7 2.72 4.19 3.7 2.07.82 2.49.66 2.94.62.45-.04 1.45-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28-.24-.12-1.45-.71-1.67-.8-.22-.08-.39-.12-.55.12-.16.24-.63.8-.78.97-.14.16-.29.18-.53.06-.24-.12-1.02-.38-1.95-1.21-.72-.64-1.2-1.44-1.35-1.68-.14-.24-.02-.37.11-.49.11-.11.24-.29.36-.43.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.55-.43-.14-.01-.3-.01-.46-.01Z"/></svg>
+      Start chat
+    </a>
+    <div class="wa-qr-block">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https%3A%2F%2Fwa.me%2F64212123862" alt="QR code to open WhatsApp chat with MRK Consultancy" loading="lazy">
+      <p>On a computer? Scan this with your phone's camera to start the chat from there.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var toggleBtn = document.getElementById('waToggleBtn');
+    var panel = document.getElementById('waPanel');
+    function closePanel(){
+      panel.classList.remove('is-open');
+      toggleBtn.classList.remove('is-open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+    function togglePanel(){
+      var isOpen = panel.classList.toggle('is-open');
+      toggleBtn.classList.toggle('is-open', isOpen);
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+    }
+    toggleBtn.addEventListener('click', togglePanel);
+    document.addEventListener('click', function(e){
+      if(!panel.contains(e.target) && !toggleBtn.contains(e.target)){
+        closePanel();
+      }
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape') closePanel();
+    });
+    var navWaBtn = document.getElementById('navWaBtn');
+    if(navWaBtn){
+      navWaBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        togglePanel();
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+    }
+  })();
+</script>
+
 <header>
   <div class="nav">
     <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="1" y="1" width="32" height="32" rx="4" fill="#141C24" stroke="#F2A93B" stroke-width="1.2"/>
-        <path d="M8 24V10L17 18L26 10V24" stroke="#F2A93B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
+      <img src="assets/logo.jpg" alt="MRK Consultancy logo">
       <span class="brand-name">MRK <span>CONSULTANCY</span></span>
     </div>
     <nav class="links">
@@ -637,6 +828,10 @@
     <a class="nav-phone" href="tel:+64212123862">
       <span class="dot"></span>
       <span class="txt">+64 21 212 3862</span>
+    </a>
+    <a class="nav-whatsapp" href="https://wa.me/64212123862" id="navWaBtn" aria-label="Chat on WhatsApp">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7C17.17 3.03 14.68 2 12.04 2Zm0 1.67c2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.81c0 4.53-3.7 8.22-8.24 8.22a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.25-4.36c0-4.53 3.7-8.23 8.24-8.23Zm-4.55 4.6c-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02 0 1.2.87 2.35.99 2.51.12.16 1.7 2.72 4.19 3.7 2.07.82 2.49.66 2.94.62.45-.04 1.45-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28-.24-.12-1.45-.71-1.67-.8-.22-.08-.39-.12-.55.12-.16.24-.63.8-.78.97-.14.16-.29.18-.53.06-.24-.12-1.02-.38-1.95-1.21-.72-.64-1.2-1.44-1.35-1.68-.14-.24-.02-.37.11-.49.11-.11.24-.29.36-.43.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.35-.76-1.85-.2-.48-.4-.42-.55-.43-.14-.01-.3-.01-.46-.01Z"/></svg>
+      <span class="txt">WhatsApp</span>
     </a>
   </div>
 </header>
@@ -885,12 +1080,16 @@
             <a class="v mono" href="mailto:engr.rafaqat@gmail.com">engr.rafaqat@gmail.com</a>
           </div>
           <div class="contact-line">
+            <span class="k">WhatsApp</span>
+            <a class="v mono" href="https://wa.me/64212123862" target="_blank" rel="noopener">+64 21 212 3862</a>
+          </div>
+          <div class="contact-line">
             <span class="k">Based in</span>
             <span class="v">Wellington, New Zealand — projects worldwide</span>
           </div>
         </div>
 
-        <form id="contact-form" action="https://formspree.io/f/xljerqdd" method="POST">
+        <form onsubmit="event.preventDefault(); this.querySelector('.form-note').textContent='Thanks — we\'ll be in touch shortly.'; this.querySelector('.form-note').style.color='var(--ok)';">
           <div class="form-row">
             <div>
               <label for="name">Name</label>
@@ -904,7 +1103,7 @@
           <div class="form-row">
             <div>
               <label for="email">Email</label>
-              <input id="email" name="_replyto" type="email" required>
+              <input id="email" name="email" type="email" required>
             </div>
             <div>
               <label for="service">Service needed</label>
@@ -924,37 +1123,6 @@
           <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Send request</button>
           <p class="form-note">We reply within one business day.</p>
         </form>
-        <script>
-          const contactForm = document.getElementById('contact-form');
-          contactForm.addEventListener('submit', async function (event) {
-            event.preventDefault();
-            const note = contactForm.querySelector('.form-note');
-            const btn = contactForm.querySelector('button[type="submit"]');
-            const originalBtnText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = 'Sending...';
-            try {
-              const response = await fetch(contactForm.action, {
-                method: 'POST',
-                body: new FormData(contactForm),
-                headers: { 'Accept': 'application/json' }
-              });
-              if (response.ok) {
-                note.textContent = "Thanks — we'll be in touch shortly.";
-                note.style.color = 'var(--ok)';
-                contactForm.reset();
-              } else {
-                note.textContent = "Something went wrong — please email us directly instead.";
-                note.style.color = '#E06060';
-              }
-            } catch (err) {
-              note.textContent = "Something went wrong — please email us directly instead.";
-              note.style.color = '#E06060';
-            }
-            btn.disabled = false;
-            btn.textContent = originalBtnText;
-          });
-        </script>
       </div>
     </div>
   </section>
@@ -965,10 +1133,7 @@
   <div class="wrap">
     <div class="foot-row">
       <div class="foot-brand">
-        <svg width="24" height="24" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="1" y="1" width="32" height="32" rx="4" fill="#141C24" stroke="#F2A93B" stroke-width="1.2"/>
-          <path d="M8 24V10L17 18L26 10V24" stroke="#F2A93B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        </svg>
+        <img src="assets/logo.jpg" alt="MRK Consultancy logo">
         <span>© 2026 MRK CONSULTANCY — ADMS &amp; SCADA SYSTEMS ENGINEERING</span>
       </div>
       <nav>
@@ -981,11 +1146,5 @@
   </div>
 </footer>
 
-
-<!-- Vercel Web Analytics: tracks page views once deployed on Vercel. See dashboard at vercel.com -> your project -> Analytics -->
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
